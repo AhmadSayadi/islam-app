@@ -6,14 +6,18 @@ import { PlainArabicList } from './components/PlainArabicList';
 import { PrayerCard } from './components/PrayerCard';
 import { SettingsView, type ArabicSize, type ReaderLayout } from './components/SettingsView';
 import { ALL_PRAYERS, DOA_ITEMS, QUNUT_ITEMS, TAHLIL_ITEMS, WIRID_ITEMS } from './data/prayers';
+import { TAHLIL_MADURA_ITEMS } from './data/tahlilMadura';
 
 const STORAGE_KEY = 'wirid-doa-preferences-v1';
+
+export type TahlilVersion = 'nu' | 'madura';
 
 interface StoredState {
   showMeaning: boolean;
   showLatin: boolean;
   arabicSize: ArabicSize;
   readerLayout: ReaderLayout;
+  tahlilVersion: TahlilVersion;
   darkMode: boolean;
   counts: Record<string, number>;
 }
@@ -23,6 +27,7 @@ const DEFAULT_STATE: StoredState = {
   showLatin: true,
   arabicSize: 'md',
   readerLayout: 'card',
+  tahlilVersion: 'nu',
   darkMode: false,
   counts: {},
 };
@@ -43,6 +48,7 @@ function loadInitialState(): StoredState {
           ? parsed.arabicSize
           : 'md',
       readerLayout: parsed.readerLayout === 'plain' ? 'plain' : 'card',
+      tahlilVersion: parsed.tahlilVersion === 'madura' ? 'madura' : 'nu',
       darkMode: typeof parsed.darkMode === 'boolean' ? parsed.darkMode : false,
       counts: parsed.counts && typeof parsed.counts === 'object' ? parsed.counts : {},
     };
@@ -58,6 +64,7 @@ export default function App() {
   const [showLatin, setShowLatin] = useState<boolean>(initial.showLatin);
   const [arabicSize, setArabicSize] = useState<ArabicSize>(initial.arabicSize);
   const [readerLayout, setReaderLayout] = useState<ReaderLayout>(initial.readerLayout);
+  const [tahlilVersion, setTahlilVersion] = useState<TahlilVersion>(initial.tahlilVersion);
   const [darkMode, setDarkMode] = useState<boolean>(initial.darkMode);
   const [counts, setCounts] = useState<Record<string, number>>(initial.counts);
   const [pendingScrollId, setPendingScrollId] = useState<string | null>(null);
@@ -73,6 +80,7 @@ export default function App() {
         showLatin,
         arabicSize,
         readerLayout,
+        tahlilVersion,
         darkMode,
         counts,
       };
@@ -80,7 +88,7 @@ export default function App() {
     } catch {
       // Ignore storage quota errors safely.
     }
-  }, [showMeaning, showLatin, arabicSize, readerLayout, darkMode, counts]);
+  }, [showMeaning, showLatin, arabicSize, readerLayout, tahlilVersion, darkMode, counts]);
 
   useEffect(() => {
     if (!pendingScrollId) return;
@@ -95,6 +103,14 @@ export default function App() {
   }, [pendingScrollId, activeTab]);
 
   const sholatItems = useMemo(() => [...WIRID_ITEMS, ...DOA_ITEMS], []);
+  const activeTahlilItems = useMemo(
+    () => (tahlilVersion === 'madura' ? TAHLIL_MADURA_ITEMS : TAHLIL_ITEMS),
+    [tahlilVersion],
+  );
+  const allSearchableItems = useMemo(
+    () => [...ALL_PRAYERS, ...TAHLIL_MADURA_ITEMS],
+    [],
+  );
 
   const sholatCompleted = useMemo(
     () => sholatItems.filter((item) => (counts[item.id] ?? 0) >= item.targetCount).length,
@@ -105,12 +121,12 @@ export default function App() {
     [counts],
   );
   const tahlilCompleted = useMemo(
-    () => TAHLIL_ITEMS.filter((item) => (counts[item.id] ?? 0) >= item.targetCount).length,
-    [counts],
+    () => activeTahlilItems.filter((item) => (counts[item.id] ?? 0) >= item.targetCount).length,
+    [counts, activeTahlilItems],
   );
 
   const handleIncrement = (id: string) => {
-    const item = ALL_PRAYERS.find((entry) => entry.id === id);
+    const item = allSearchableItems.find((entry) => entry.id === id);
     if (!item) return;
     setCounts((prev) => {
       const current = prev[id] ?? 0;
@@ -149,6 +165,7 @@ export default function App() {
   };
 
   const totalCompleted = sholatCompleted + qunutCompleted + tahlilCompleted;
+  const totalItemsCount = sholatItems.length + QUNUT_ITEMS.length + activeTahlilItems.length;
 
   return (
     <div className="min-h-screen overflow-x-hidden flex flex-col bg-[#F4FAF7] text-[#1E2925] dark:bg-[#0F1311] dark:text-[#F2EFE9] pb-24 transition-colors">
@@ -158,7 +175,7 @@ export default function App() {
             sholatCompleted={sholatCompleted}
             sholatTotal={sholatItems.length}
             tahlilCompleted={tahlilCompleted}
-            tahlilTotal={TAHLIL_ITEMS.length}
+            tahlilTotal={activeTahlilItems.length}
             darkMode={darkMode}
             onToggleDarkMode={() => setDarkMode((v) => !v)}
             onOpenSholat={() => handleChangeTab('sholat')}
@@ -183,7 +200,9 @@ export default function App() {
                   : activeTab === 'qunut'
                     ? 'Doa Qunut Subuh & Witir'
                     : activeTab === 'tahlil'
-                      ? '28 Bacaan & Doa Tahlil Lengkap'
+                      ? `${activeTahlilItems.length} Bacaan & Doa Tahlil (${
+                          tahlilVersion === 'madura' ? 'Madura' : 'NU Online'
+                        })`
                       : 'Tampilan, Huruf Arab & Terjemahan'}
               </p>
               <h1 className="mt-0.5 text-lg sm:text-2xl font-bold text-white truncate">
@@ -203,7 +222,7 @@ export default function App() {
                   ? `${sholatCompleted}/${sholatItems.length} selesai`
                   : activeTab === 'qunut'
                     ? `${qunutCompleted}/${QUNUT_ITEMS.length} selesai`
-                    : `${tahlilCompleted}/${TAHLIL_ITEMS.length} selesai`}
+                    : `${tahlilCompleted}/${activeTahlilItems.length} selesai`}
               </span>
             )}
           </header>
@@ -222,7 +241,7 @@ export default function App() {
                 darkMode={darkMode}
                 onToggleDarkMode={() => setDarkMode((v) => !v)}
                 totalCompleted={totalCompleted}
-                totalItems={ALL_PRAYERS.length}
+                totalItems={totalItemsCount}
                 onResetAll={handleResetAll}
               />
             ) : (
@@ -242,6 +261,39 @@ export default function App() {
                       className="px-3 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#171A18] border border-[#D7EDE2] dark:border-[#26302B] text-xs font-semibold text-[#0D946E] dark:text-[#34D399] hover:border-[#0FA97F] truncate cursor-pointer"
                     >
                       2. Doa Sholat (13)
+                    </button>
+                  </div>
+                )}
+
+                {activeTab === 'tahlil' && (
+                  <div
+                    role="group"
+                    aria-label="Pilih versi bacaan Tahlil"
+                    className="grid grid-cols-2 gap-2 bg-white dark:bg-[#171A18] border border-[#E6F3ED] dark:border-[#242B27] rounded-2xl p-1.5 sm:inline-grid sm:w-80"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setTahlilVersion('nu')}
+                      aria-pressed={tahlilVersion === 'nu'}
+                      className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors truncate cursor-pointer ${
+                        tahlilVersion === 'nu'
+                          ? 'bg-[#0FA97F] text-white'
+                          : 'text-[#5B6B64] dark:text-[#9CA3AF] hover:text-[#1E2925] dark:hover:text-[#F2EFE9]'
+                      }`}
+                    >
+                      NU Online
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTahlilVersion('madura')}
+                      aria-pressed={tahlilVersion === 'madura'}
+                      className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition-colors truncate cursor-pointer ${
+                        tahlilVersion === 'madura'
+                          ? 'bg-[#0FA97F] text-white'
+                          : 'text-[#5B6B64] dark:text-[#9CA3AF] hover:text-[#1E2925] dark:hover:text-[#F2EFE9]'
+                      }`}
+                    >
+                      Madura
                     </button>
                   </div>
                 )}
@@ -320,13 +372,13 @@ export default function App() {
                   </div>
                 ) : readerLayout === 'plain' ? (
                   <PlainArabicList
-                    items={activeTab === 'qunut' ? QUNUT_ITEMS : TAHLIL_ITEMS}
+                    items={activeTab === 'qunut' ? QUNUT_ITEMS : activeTahlilItems}
                     showMeaning={showMeaning}
                     arabicSize={arabicSize}
                   />
                 ) : (
                   <div className="space-y-4">
-                    {(activeTab === 'qunut' ? QUNUT_ITEMS : TAHLIL_ITEMS).map((item) => (
+                    {(activeTab === 'qunut' ? QUNUT_ITEMS : activeTahlilItems).map((item) => (
                       <PrayerCard
                         key={item.id}
                         item={item}
