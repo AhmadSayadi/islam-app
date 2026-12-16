@@ -1,0 +1,8 @@
+{
+  "name": "Wirid & Doa Sholat",
+  "description": "Aplikasi bacaan wirid, dzikir, dan doa setelah sholat fardhu berbahasa Arab lengkap dengan hitungan pengulangan serta arti dan tulisan Latin yang dapat ditampilkan atau disembunyikan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
