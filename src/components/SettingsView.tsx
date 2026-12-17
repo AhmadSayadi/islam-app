@@ -9,6 +9,7 @@ import {
   Sun,
   Type,
 } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type ArabicSize = 'sm' | 'md' | 'lg' | 'xl';
 export type ReaderLayout = 'card' | 'plain';
@@ -287,6 +288,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <span>Reset Semua Hitungan</span>
         </button>
       </section>
+
+      <PWAInstallButton variant="card" />
     </div>
   );
 };

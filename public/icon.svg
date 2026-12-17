@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12B886" />
+      <stop offset="55%" stop-color="#0FA97F" />
+      <stop offset="100%" stop-color="#0A7D5C" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="6" />
+  <!-- Mosque dome + crescent motif -->
+  <path
+    d="M156 346 L356 346 L356 306 C356 244 306 202 256 168 C206 202 156 244 156 306 Z"
+    fill="#FFFFFF"
+  />
+  <rect x="138" y="346" width="236" height="28" rx="14" fill="#FFFFFF" />
+  <!-- Arch doorway inside dome -->
+  <path
+    d="M224 346 L224 294 C224 274 238 258 256 258 C274 258 288 274 288 294 L288 346 Z"
+    fill="#0D946E"
+  />
+  <!-- Crescent above dome -->
+  <path
+    d="M256 100 A36 36 0 1 0 288 150 A28 28 0 1 1 256 100 Z"
+    fill="#FFFFFF"
+  />
+</svg>

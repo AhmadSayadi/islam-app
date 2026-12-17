@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Calendar, Moon, Sun } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface MosqueHeroProps {
   sholatCompleted: number;
@@ -88,24 +89,28 @@ export const MosqueHero: React.FC<MosqueHeroProps> = ({
           <span className="truncate">{hijriDate}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleDarkMode}
-          aria-label={darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode malam'}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-full bg-white/18 hover:bg-white/25 backdrop-blur-xs text-xs font-medium text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          {darkMode ? (
-            <>
-              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Siang</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Malam</span>
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <PWAInstallButton variant="compact" />
+
+          <button
+            type="button"
+            onClick={onToggleDarkMode}
+            aria-label={darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode malam'}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-full bg-white/18 hover:bg-white/25 backdrop-blur-xs text-xs font-medium text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {darkMode ? (
+              <>
+                <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Siang</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Malam</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Center focal title */}

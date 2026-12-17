@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BottomNav, type ActiveTab } from './components/BottomNav';
 import { HomeGrid } from './components/HomeGrid';
 import { MosqueHero } from './components/MosqueHero';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PlainArabicList } from './components/PlainArabicList';
 import { PrayerCard } from './components/PrayerCard';
 import { SettingsView, type ArabicSize, type ReaderLayout } from './components/SettingsView';
@@ -72,6 +73,38 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
+
+  useEffect(() => {
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+
+    let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.rel = 'canonical';
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonicalUrl;
+
+    let ogUrlMeta = document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null;
+    if (!ogUrlMeta) {
+      ogUrlMeta = document.createElement('meta');
+      ogUrlMeta.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrlMeta);
+    }
+    ogUrlMeta.setAttribute('content', canonicalUrl);
+
+    const titles: Record<ActiveTab, string> = {
+      home: 'Wirid & Doa Sholat – Dzikir, Qunut & Tahlil',
+      sholat: 'Wirid & Doa Setelah Sholat Fardhu – Wirid & Doa Sholat',
+      qunut: 'Doa Qunut Subuh & Witir – Wirid & Doa Sholat',
+      tahlil:
+        tahlilVersion === 'madura'
+          ? 'Tahlil Madura & Doa Arwah – Wirid & Doa Sholat'
+          : 'Tahlil NU Online & Doa Arwah – Wirid & Doa Sholat',
+      settings: 'Pengaturan Tampilan – Wirid & Doa Sholat',
+    };
+    document.title = titles[activeTab];
+  }, [activeTab, tahlilVersion]);
 
   useEffect(() => {
     try {
@@ -169,6 +202,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden flex flex-col bg-[#F4FAF7] text-[#1E2925] dark:bg-[#0F1311] dark:text-[#F2EFE9] pb-24 transition-colors">
+      <OfflineIndicator />
       {activeTab === 'home' ? (
         <main className="w-full max-w-4xl mx-auto sm:pt-6 sm:px-6 pb-4">
           <MosqueHero
